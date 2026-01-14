@@ -1,0 +1,81 @@
+# Zadanie 1
+v = c(2,0.5,1,2,0.5,1,2,0.5,1)
+v2 =rep(1, length(v))
+v2
+
+
+# Zadanie 2
+F = c(45,77,20,19,101,120,212)
+
+C = (5/9)*(F-32)
+C
+
+
+#Zadanie 3
+X=c(4,5,5.5,4.8,3.5,6.1,5.2,5.8)
+
+Xsd= (X- mean(X))/sd(X)
+par(mfrow = c(1,2))
+hist(X)
+hist(Xsd)
+
+
+#Zadanie 4
+A= matrix(seq(1,9,1), nrow = 3, ncol = 3, byrow = TRUE)
+B=matrix(sample(1:100, 9, rep=TRUE),nrow=3, ncol=3, byrow = TRUE)
+C=A+t(B) %*% A
+C
+
+#Zadanie 5
+v = sample(-10:10,100, rep=TRUE)
+v2=v[v>0]
+v2
+
+#Zadanie 6
+v <- seq(1, 6,1)
+v2 <- sample(v,10000, rep=TRUE)
+
+czest <- table(v2)/10000
+czest
+
+#Zadanie 7
+równanie <- function(x) {sin(pi * x/2) + exp(1)/(x^2 + 1)}
+równanie(2)
+
+#Zadanie 8
+śr.geo <- function(x) {exp(mean(log(x[x>0])))}
+śr.geo(v2)
+
+
+#Zadanie 9
+library("ggplot2")
+
+x <- sample(-5:6, 100,1)
+eps <- runif(1,-1,1)
+
+
+y <- 4 * x + 3 * (1 + eps)
+
+qplot(x,y)
+
+#Zadanie 10
+#length(v) powinno zwrocic 5
+
+v = c(3,-4,0)
+
+attr(v, "elems") = length(v)
+attr(v, "sum") = sum(v)
+print("Wektror v, klasa: class: ")
+print(v)
+
+#przypisanie nowej klasy
+class(v) = "Wektory"
+
+#defnicja do klasy
+length.Wektory <- function(x) {
+  sqrt(sum(x^2))
+}
+
+x <- length(v)
+
+cat("Wektror v, klasa: Wektory, długość: ", x)

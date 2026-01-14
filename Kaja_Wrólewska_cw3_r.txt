@@ -1,0 +1,144 @@
+# Zadanie 1
+pnorm(1)-pnorm(-2)
+
+Wynik: 0.818594614120364
+
+
+
+# Zadanie 2
+means <- numeric(1000) #wekror długości 1000 wypełniony zerami
+stds <- numeric(1000) 
+
+for (n in 1:1000){
+    x = rnorm(n,2,3) #generowanie n liczb z rozkładu normalnego   
+    means[n] <- mean(x) #przypisuje nową warośc w wektorze na miejscu n
+    stds[n] <- sd(x)
+}
+
+plot(1:1000, means, type = "l", xlab = "Liczba próbek", ylab = "Średnia", main = "Średnia od liczby próbek")
+plot(1:1000, stds, type = "l", xlab = "Liczba próbek", ylab = "Odchylenie standardowe", main = "Odchylenie standardowe od liczby próbek")
+
+
+
+# Zadanie 3
+one <- numeric(1000)
+two <- numeric(1000)
+three <- numeric(1000)
+four <- numeric(1000) 
+five <- numeric(1000)
+six <- numeric(1000)
+
+for (n in 1:1000){
+    x <-sample(1:6,n, rep=TRUE)
+    one[n] <- sum(x == 1)/n
+    two[n] <- sum(x == 2)/n
+    three[n] <- sum(x == 3)/n
+    four[n] <- sum(x == 4)/n
+    five[n] <- sum(x == 5)/n
+    six[n] <- sum(x == 6)/n
+}
+
+png("kosci.png", width=1500, height=600)
+
+par(mar=c(8, 8, 8, 2)) # marginesy (bottom, left, top, right)
+plot(1:1000, one, type="l", col="red", xlab="Ilość rzutów", ylab="Częstotliwość",
+    cex.axis=1.5,   # Bigger axis numbers
+    cex.lab=3,    # Bigger axis labels
+    cex.main=1.8)   # Bigger title (if you set a title))
+lines(1:1000, two, type="l", col="blue")
+lines(1:1000, three, type="l", col="yellow")
+lines(1:1000, four, type="l", col="green")
+lines(1:1000, five, type="l", col="orange")
+lines(1:1000, six, type="l", col="purple")
+
+dev.off()
+
+
+
+# Zadanie 4
+# Z rozkładu Beroulliego
+# dbinom - Binomial Distribution, Rozkład Bernoulliego 
+prob <- dbinom(16, size = 100, prob = 1/6)
+prob
+
+Wynik: 0.106501423989506
+
+# Z symulacji 100tys razy
+
+sixes <- numeric(100000)
+for (n in 1:100000){
+    x <- sample(1:6, 100, rep = T)
+    sixes[n] <- sum(x == 6)
+}
+
+prob = sum(sixes == 16)/length(sixes)
+prob
+
+Wynik: 0.10711
+
+
+
+# Zadania 5
+# symulacja
+
+game_simulation <- function(){
+    money <- 5
+    while (money>0 && money<1000){
+        #ifelse(conditon, jeżeli true zwróć, jeżeli false zwróć)
+        #runif(1) generuje losową liczbę [0,1]
+        money <- money + ifelse(runif(1) < 0.6, 1, -1)  
+    }
+    # as.intiger() konwertuje True -> 1, False -> 0
+    return(as.integer(money == 1000))
+} 
+
+n <- 100000
+prob <- sum(replicate(n, game_simulation()))/n
+prob
+
+# Po 100 tys symulacji, prawdopodobieństwo wygranej wynosi
+0.86939
+
+# Prawdopodobieństwo przy 11 złotych: 0.9891
+# Prawdopodobieństwo przy 11 złotych: 0.9928
+
+
+
+#Zadanie 6
+tries <- 100000
+weight_prob <- sum(replicate(tries,  sum(rnorm(100, 80, 20))) < 8200)/tries
+cat("Prawdopodobieństwo z symulacji: ", weight_prob, "\n")
+CTG_prob <- pnorm(8200, mean = 8000, sd = 200)
+cat("Prawdopodobieństwo z centralnego twierdzenia granicznego: ", CTG_prob)
+
+Prawdopodobieństwo z symulacji:  0.84218 
+Prawdopodobieństwo z centralnego twierdzenia granicznego:  0.8413447
+
+
+
+# Zadanie 7
+n <- 100000
+sim <- replicate(n, sum(sample(c(0, 1, 2), size = 64, rep=T, prob = c(0.25, 0.5, 0.25))))
+prob <-  quantile(sim, 0.95) 
+cat("95% danych jest mniejsza niż ", prob)
+
+95% danych jest mniejsza niż  73
+
+
+
+# Zadania 9
+p_1 = 140/300
+
+# Z CTG p_1 ~ N(p, p(1-p)/n); p -rzeczywiste poparcie
+
+#oszacowanie wariancji
+es_var = sqrt((p_1*(1-p_1))/300)
+
+# Standaryzacja: Z = (0.43 - p_1)/es_var
+Z = (0.43 - p_1)/es_var
+
+#P(p < 0.43)
+prob <- pnorm(Z)
+prob 
+
+Wynik: 0.101508553024607

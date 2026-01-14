@@ -1,0 +1,110 @@
+#Zadanie 1
+
+model1 = glm(chd~ldl, SAheart, family = "binomial")
+summary(model1)
+
+model2 = glm(chd~., SAheart, family = "binomial")
+summary(model2)
+anova(model1, model2, test='LRT')
+
+#model 1
+#   AIC: 568.28
+#model 2
+#   AIC: 492.14
+
+model3 <- step(model2, trace=0)
+summary(model3)
+
+anova(model3, model2)
+
+#anova
+#   pvalue - istotne stystycznie, res dev też jest niższe (fajnie)
+#   model 2 lepszy
+
+#pvlue nieistotne, uporszczony model (model3) jest lepszy
+
+#czułość
+knitr::kable(table(model1$y, model1$fitted.values>0.5))
+knitr::kable(table(model2$y, model2$fitted.values>0.5))
+knitr::kable(table(model3$y, model3$fitted.values>0.5))
+
+cz1 <- 31 / (31 + 129)
+spec1 <- 277 / (277 + 25)
+cz2 <- 83 / (83 + 77)
+spec2 <- 256 / (256 + 46)
+cz3 <- 87 /  (87 + 73)
+spec3 <- 256 / (256 + 49)
+
+cat(cz1, " ", cz2, " ", cz3, "\n")
+cat(spec1, " ", spec2, " ", spec3)
+# 0.19375   0.51875   0.54375 
+# 0.9172185   0.8476821   0.8393443
+
+#predykcja
+predykcja1 = predict(model1, newdata = data.frame("ldl" = 5.73), type='response')
+predykcja1 # 0.402548131724985
+predykcja2 = predict(model2, newdata = data.frame("sbp" = 160, "tobacco" = 12.00, "ldl" = 5.73, "adiposity" = 23.11, "famhist" = "Present", "typea" = 49, "obesity" = 25.30, "alcohol" = 97,20, "age" = 52), type = "response")
+predykcja2 # 0.712177895061564
+predykcja3 = predict(model3, newdata = data.frame("tobacco" = 12.00, "ldl" = 5.73, "famhist" = "Present", "typea" = 49, "age" = 52), type = "response")
+predykcja3 # 0.689339261082519
+
+#model1 ma najgorsze wyniki (jest zbyt prosty) więc predykcja jest słaba - nie stwierdził choroby
+#model2, i model3 mają dużo lepszą ocenę i poprawnie przewidział chorobe
+
+
+
+#Zadanie2
+
+#średni poziom
+lamb = exp(-5.2471244 + 1.0838591 +0.0701524 * 50)
+lamb #0.519106974751779
+
+#prawdopodobieństwo
+prob = ((lamb^2)* exp(-lamb))/2
+prob #0.0801749020335214
+
+
+#Zadanie 3
+
+warp.model <- glm(breaks ~ wool + tension, family = 'poisson', data=warpbreaks)
+summary(warp.model)
+
+library(MASS)
+nb.model <- glm.nb(breaks ~ wool + tension, data=warpbreaks) 
+summary(nb.model) 
+
+#dla poissona wszytstkie parametry są istotne (***)
+#dla nb tensionM i woolB mają dużo mniejszą istotność (ale nadal istotne)
+#ponieważ nb nie zakłada że wariancja = średnia i dzięki temu lepiej estymuje błąd
+
+#wyraz wolny to woolA i tensionL, jest to średnia wielkość przerwań w grupie - exp(3.69196)
+
+#Zadanie 4
+
+czerniak <- read.csv('czerniak.txt', head =T)
+genes <- czerniak$Gen
+library(MASS)
+ 
+for (g in genes) {
+    cdk = subset(czerniak, Gen == g)
+
+    cdk <- t(cdk[2:length(cdk)])
+    cdk <- data.frame(cdk)
+    names(cdk)[1] <- paste('num')
+    groups <- c(rep('CZ',10), rep('ZD',8))
+    cdk$group <- groups
+    cdk
+   
+    nb.model <- glm.nb(num ~ group, data=cdk) #Regresja z rozkładem ujemnym dwumianowym
+    s <- summary(nb.model) #wzrosly błędy, wspolczynniki zasadniczo te same
+    print(g)
+    print(s)
+}
+
+#wszystkie są istotne statystycznie
+#istotność statystycznia nie musi oznaczać istotności biologicznej 
+#   przy duzych liczbach zliczeń małe różnice mogą być istotne statystyczne 
+#   a biologicznie nie bardzo
+# jeśli chodzi o ekpresje genów miedzy grupami to im większy estimate tym większa zmiana w ekspresji
+#np duża w CDKN2A, PTEN
+#mała w MITF, MMP2, BCL2A1

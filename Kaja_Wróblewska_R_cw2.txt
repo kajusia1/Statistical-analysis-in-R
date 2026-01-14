@@ -1,0 +1,102 @@
+# Zadanie 1
+df <- data.frame(x1 = c(1, 5,8,2), x2=c(3,7,1,5), x3=c(-1,-4,-6,0))
+df
+df2 <- df[, 1:2]
+print(subset(df2, x2 > 4))
+
+
+# Zadanie 2
+# Dane iris dotyczą pomiarów 4 wartości (2 działek kielicha i 2 płatków) 
+# dla 3 gatunków irysa (setosa, virginica, versicolor)
+
+cat("Wymiary iris: ", dim(iris))
+iris2 <- subset(iris, select = c(Sepal.Length, Sepal.Width, Species))
+iris2 <- subset(iris2, Species == "setosa")
+
+write.table(iris2[,1:2], file = "setosa.txt", row.names=FALSE) #row.names=FALSE usuwa numeracje wierszy
+
+
+#Zadanie 3
+library(dplyr)
+#help(women)
+    # Dane: średnie wagi i wzrost Amerykańskich kobiet w wieku 30-3
+    #  'height'  numeric  Height (in) (0.0254 m)
+    #  'weight'  numeric  Weight (lbs) (0.4536 kg)
+
+BMI = data.frame(BMI = 0.4536*women$weight / (0.0254*women$height)^2)
+women = mutate(women, BMI)
+women
+
+
+# Zadanie 4
+#help(USArrests)
+# Statystyka aresztowań: liczba aresztowań na 100,000 mieszkańców.
+# Zawiera napaść, morderstwo, gwałt w każdym z 50 stanów USA w 1972) oraz procent ludzi mieszkających w miastach.
+
+USAccDeaths <- USArrests  %>% arrange(desc(Murder))
+USArrests <- USArrests %>% filter(between(Murder, 10, 14),between(Rape, 20, 30)) 
+cat("Liczba odfiltrowanych rekordów: ", nrow(USArrests))
+
+
+# Zadanie 5
+#help(PlantGrowth)
+# Wyniki ekspretymentu porównająca plony (masa wysuszonych roślin) pozsyskana z grupy kontrolnej i 2 grup badawczych
+
+PlantGrowth %>%
+  group_by(group) %>%                 #grupujemy po grupach
+  summarise(weight_medians = median(weight)) #mediany dla grup
+
+# Zadanie 6
+#help(Puromycin)
+#Dane przedstawiają stężenie substratu i szybkość reakcji w 2 grupach: komórki i komóki z Puromicyną
+
+# 1 sposób
+treated = Puromycin %>% filter(state == "treated")
+untreated = Puromycin %>% filter(state == "untreated")
+
+
+par(mfrow = c(1, 2))
+plot(treated$rate, treated$conc, main="Treated", xlab="Rate", ylab="Concetration")
+plot(untreated$rate, untreated$conc, main="Untreated", xlab="Rate", ylab="Concetration")
+
+# 2 sposób
+groups <- split(Puromycin, Puromycin$state)
+
+par(mfrow = c(1, 2))
+lapply(names(groups), function(state){
+    plot(groups[[state]]$rate, groups[[state]]$conc,
+    main=state,
+    xlab = "Rate",
+    ylab = "Concetration")
+    })
+
+
+# Zadanie 7
+print(lapply(subset(Puromycin, select =- state) , mean))
+
+medians_conc <- tapply(Puromycin$conc, Puromycin$state, median)
+medians_rate <- tapply(Puromycin$rate, Puromycin$state, median)
+
+print(data.frame(medians_conc = medians_conc, medians_rate = medians_rate))
+
+#dplyr
+dmeans <- Puromycin %>%
+  select(-state) %>%
+  summarise(conc_mean = mean(conc), rate_mean = mean(rate))
+print(dmeans)
+
+dmedians <- Puromycin %>%
+  group_by(state) %>%
+  summarise(conc_median <- median(conc), rate_median <- median(rate))
+print(dmedians)
+
+
+#Zadanie 8 
+library(ggplot2)
+
+b <- ggplot(data = iris, aes(x = Species, y = Petal.Length))
+b + geom_boxplot(aes(fill = Species))+ 
+    ylab("Petal Length")+ 
+    ggtitle("Iris")+
+    stat_summary(fun = mean, geom = "point", shape = 1, size = 3)
+

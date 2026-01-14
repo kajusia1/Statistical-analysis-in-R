@@ -1,0 +1,165 @@
+#Zadanie1
+mean(c(4,2,4,5,7,2,3,5,4,2,1,5,1,4,2,2,3,5,3,0))
+#lambda =3.2
+
+#Zadanie2
+1/mean(c(0.272,0.147,0.146,0.038,0.444,0.032,0.014,0.737,0.078,0.082,0.304,0.383,0.004,0.099,0.399, 0.434,0.07,0.006,0.173,0.408))
+#lambda = 4.68384074941452
+
+
+#Zadanie 3
+set.seed(10)
+x = rgamma(1000, shape = 2, scale = 3)
+
+#metoda najwiekszej wiarygodnośći
+library(MASS)
+fitdistr(x, "gamma")
+
+theta = 1/0.31216254
+ 
+#k= 1.926, theta = 3.203459
+
+#metoda momentów
+ex = mean(x)
+d2x = sd(x)^2
+
+theta2 = d2x/ex
+k2 = ex/ theta2
+
+# k = 2.083086, theta = 2.96193
+
+#porównywalne wyniki do teoretycznych wartości
+
+
+#Zadanie 4
+set.seed(42)
+x = runif(100, -2,2)
+shapiro.test(x)
+
+#hipoteza 0 odrzucona - nie jest to rozkład normalny
+
+qqnorm(x, pch = 1, frame = FALSE)
+qqline(x, col = "steelblue", lwd = 2) 
+
+#najbardziej odstaje początek i koniec
+
+
+#Zadanie 5
+set.seed(42)
+x1 = rnorm(200,3,1)
+x2 = runif(200,2,4)
+
+library(ggplot2)
+
+df <- data.frame(
+  value = c(x1, x2),
+  group = c(rep(c("x1 (N(3, 1))"), length(x1)),rep(c("x2 (Unif(2, 4))"), length(x2)))
+)
+
+# Rysowanie ECDF dla obu grup
+ggplot(df, aes(x = value, color = group)) +
+  stat_ecdf(geom = "step", size = 1.2) +
+  labs(title = "Porównanie ECDF", x = "Wartości", y = "Dystrybuanta") +
+  theme_minimal()
+
+# wykresy się różnią unif jest bardziej kanciasty
+
+ks.test(x1,x2)
+#ks odrzucił hipoteze zerową - dane są z innych rozkładów
+
+
+#Zadanie 6
+wzrost <- read.table("cw4.txt", header = TRUE, sep = "\t")
+shapiro.test(wzrost$wzrost)
+#p-value = 0.8931 -> odrzucamy hipoteze zerową, więc rozkład jest normalny
+
+miu = mean(wzrost$wzrost)
+sigma= sd(wzrost$wzrost)
+
+#miu =171.9852, sigma2=14.5324894445014
+
+x= 1 - pnorm(180, miu, sigma)
+#prob = 0.290642369242318
+
+
+
+#Zadanie 7
+data <- read.csv('Call-Center-Dataset.csv', header = T, sep=';')
+data <- subset(data, Agent == 'Diane', select = c(2,3,4,8))
+hist(data$Speed.of.answer.in.seconds)
+
+min = min(data$Speed.of.answer.in.seconds, na.rm = T)
+max = max(data$Speed.of.answer.in.seconds, na.rm = T)
+unif = runif(633, min, max)
+
+library(ggplot2)
+df <- data.frame(
+  value = c(unif, data$Speed.of.answer.in.seconds),
+  group = c(rep(c("Czas odpowiedzi"), length(unif)),rep(c("Unif"), length(data$Speed.of.answer.in.seconds)))
+)
+
+# Rysowanie ECDF dla obu grup
+ggplot(df, aes(x = value, color = group)) +
+  stat_ecdf(geom = "step", size = 1.2) +
+  labs(title = "Porównanie ECDF", x = "Wartości", y = "Dystrybuanta") +
+  theme_minimal()
+
+#są podobne
+
+
+library(dplyr)
+data %>%
+    group_by(Date) %>%
+    count(Agent) -> daily_calls
+
+hist(daily_calls$n)
+
+lambda = mean(daily_calls$n)
+
+
+poisson = rpois(length(daily_calls$n), lambda)
+
+library(ggplot2)
+df <- data.frame(
+  value = c(daily_calls$n, poisson),
+  group = c(rep(c("Czas odpowiedzi"), length(daily_calls$n)),rep(c("Unif"), length(poisson)))
+)
+
+# Rysowanie ECDF dla obu grup
+ggplot(df, aes(x = value, color = group)) +
+  stat_ecdf(geom = "step", size = 1.2) +
+  labs(title = "Porównanie ECDF", x = "Wartości", y = "Dystrybuanta") +
+  theme_minimal()
+
+#są podobne
+
+
+#add column DateTime - data and time in a correct format
+data2 <- data %>%
+    mutate(DateTime = as.POSIXct(paste(Date, Time), format = "%Y-%m-%d %H:%M:%S"))
+
+data3 <- data2 %>%
+    group_by(Date) %>%
+    arrange(DateTime) %>% #arrange in ascending order
+    mutate(Time_diff = as.numeric(difftime(DateTime, lag(DateTime), units = "mins"))) %>%  # add column with time diff
+    filter(!is.na(Time_diff)) %>%  # rows with NA in time_diff (first call of the day)
+    ungroup()
+
+hist(data3$Time_diff)
+
+expon =rexp(100, 1/ mean(data3$Time_diff))
+
+library(ggplot2)
+df <- data.frame(
+  value = c(data3$Time_diff, expon),
+  group = c(rep(c("Różnica między opowiedziami"), length(data3$Time_diff)),rep(c("Unif"), length(expon)))
+)
+
+# Rysowanie ECDF dla obu grup
+ggplot(df, aes(x = value, color = group)) +
+  stat_ecdf(geom = "step", size = 1.2) +
+  labs(title = "Porównanie ECDF", x = "Wartości", y = "Dystrybuanta") +
+  theme_minimal()
+
+#podobne 
+

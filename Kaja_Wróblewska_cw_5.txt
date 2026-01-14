@@ -1,0 +1,109 @@
+#Zadanie1
+ceny = c(15.00, 15.56, 20.36, 15.08, 14.12, 11.28, 12.64, 11.16, 17.36, 14.44, 17.24, 13.24, 10.00, 13.08)
+
+T = (mean(ceny) - 80)/(sd(ceny)/sqrt(length(ceny)))
+print(T)
+print(t.test(x=ceny, mu=15.2, alternative="two.sided")) 
+
+#p_value>0.05, wiec akceptujemy H0 (przyjmujac prog 0.05)
+
+
+#Zadanie 2
+rate.before = c(52,66,89,87,89,72,66,65,49,62,70,52,75,63,65,61)
+rate.after = c(51,66,71,73,70,68,60,51,40,57,65,53,64,56,60,59)
+
+diff_rate = rate.after - rate.before 
+diff_rate
+
+
+print(t.test(x=diff_rate, mu = 0, alternative="less")) 
+#p-value 0.0001167 -> odrzucamy hipoteze zerową; lek działa
+
+
+#Zadanie 3
+library(MASS)
+library(dplyr)
+anorexia <- mutate(anorexia, Diff = Postwt -Prewt)
+X = split(anorexia, anorexia$Treat)
+print(t.test(x = X$Cont$Diff, mu = 0, alternative = 'greater'))
+print(t.test(x = X$CBT$Diff, mu = 0, alternative = 'greater'))
+print(t.test(x = X$FT$Diff, mu = 0, alternative = 'greater'))
+
+#Cont: p-value = 0.6118, nie działa
+#CBT: p-value = 0.01751 działa
+#FT: p-value = 0.0003501, działa
+
+
+#Zadanie 4
+X = split(PlantGrowth, PlantGrowth$group)
+
+print(t.test(x = X$trt1$weight, y = X$ctrl$weight, alternative="greater"))
+#trt1: p-value = 0.8748, nie działa
+print(t.test(x = X$trt2$weight, y = X$ctrl$weight, alternative="greater"))
+#trt2: p-value = 0.02395 działa
+
+
+#Zadanie 5
+glosy = rep(c(0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,1), 5)
+
+prop.test(x=sum(glosy), n=length(glosy), p=0.2, correct=FALSE)
+
+#odrzucamy hipotezy zerowej; p=/= 0.2
+
+
+#Zadanie 6
+x1 = 120
+n1 = 380 +x1
+
+x2 = 90
+n2 = 410 +x2
+
+prop.test(x=c(x1,x2), n=c(n1,n2), alternative="greater", correct=FALSE)
+
+#p-value = 0.009925: osoby z rakiem mają wiecej allelu G
+
+
+#Zadanie 7
+x =c(rep(1, 71), rep(0,89-71))
+
+prop.test(x=sum(x), n=length(x), p=0.9, alternative = "less", correct =F)
+
+#p-value = 0.001303 < alpha, mniej niż 9/10 kobiet poleca
+
+
+
+#Zadanie 8
+SNP_data = matrix(c(16,14,15, 
+                    34,32,39, 
+                    50,54,96), 
+                    nrow = 3, byrow = TRUE)
+
+rownames(SNP_data) = c("AA", "AG", "GG")
+colnames(SNP_data) = c("Alzehimer", "Parkinson", "Kontrola")
+
+print(SNP_data)
+
+chisq.test(x=SNP_data)
+# p-value = 0.232 -> nie ma zależności pomiedzy genotypem a chorobą
+
+prop.test(x=c(SNP_data[3,1],SNP_data[3,3]), n=c(sum(SNP_data[1:3,1]), sum(SNP_data[1:3,3])), alternative="less", correct=FALSE) #correct -korekta jak mało danych
+#p-value = 0.0139 GG jest mniej w alz
+prop.test(x=c(SNP_data[3,2],SNP_data[3,3]), n=c(sum(SNP_data[1:3,2]), sum(SNP_data[1:3,3])), alternative="less", correct=FALSE)
+#p-value = 0.05692 GG nie jest mniej niz w park
+
+
+
+#Zadanie 9
+#Dla rozkładu normalnego skośność= 0, kurtoza stadaryzowana =0
+
+library(e1071)
+
+chi = rchisq(1000, 10)
+t = rt(1000, 10)
+
+skewness(chi); kurtosis(chi)
+#1.10777666203988, 1.80347068929285
+
+skewness(t);kurtosis(t)
+#0.262343770461096, 1.60125042518682
+
